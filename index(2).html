@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Couple Blessings</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: #ffe6f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #inputPage, #displayPage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  #inputPage input, #inputPage textarea, #inputPage button {
+    margin: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+  }
+  #inputPage button {
+    background: #ff99c8;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  #inputPage button:hover {
+    background: #ff66a3;
+  }
+  .heart {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: red;
+    transform: rotate(45deg);
+    animation: float 3s infinite;
+  }
+  .heart::before, .heart::after {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: red;
+    border-radius: 50%;
+  }
+  .heart::before { top: -10px; left: 0; }
+  .heart::after { left: 10px; top: 0; }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(45deg); opacity:1;}
+    100% { transform: translateY(-500px) rotate(45deg); opacity:0;}
+  }
+  #blessingText {
+    font-size: 22px;
+    color: #ff0066;
+    margin-top: 50px;
+    min-height: 60px;
+  }
+</style>
+</head>
+<body>
+
+<div id="inputPage">
+  <h2>Couple Blessing Generator 💞</h2>
+  <input type="text" id="name1" placeholder="Your Name">
+  <input type="text" id="name2" placeholder="Partner's Name">
+  <textarea id="blessing" placeholder="Your Blessing Message"></textarea>
+  <button onclick="generateLink()">Generate Blessing Link</button>
+  <p id="linkOutput" style="word-break: break-all; margin-top:10px;"></p>
+</div>
+
+<div id="displayPage">
+  <h2 id="displayTitle"></h2>
+  <div id="blessingText"></div>
+</div>
+
+<script>
+function getParam(name) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
+
+// Check if URL has data → show display page
+const name1 = getParam('name1');
+const name2 = getParam('name2');
+const msg = getParam('msg');
+
+if(name1 && name2 && msg) {
+  document.getElementById('displayPage').style.display = 'flex';
+  document.getElementById('displayTitle').innerText = `${name1} 💞 ${name2}`;
+  
+  // Typewriter effect
+  const textEl = document.getElementById('blessingText');
+  let i = 0;
+  function typeWriter() {
+    if(i < msg.length) {
+      textEl.innerHTML += msg.charAt(i);
+      i++;
+      setTimeout(typeWriter, 100);
+    }
+  }
+  typeWriter();
+  
+  // Heart animation
+  setInterval(() => {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.style.left = Math.random() * window.innerWidth + 'px';
+    heart.style.width = heart.style.height = 20 + Math.random()*20 + 'px';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 3000);
+  }, 500);
+
+} else {
+  document.getElementById('inputPage').style.display = 'flex';
+}
+
+function generateLink() {
+  const n1 = encodeURIComponent(document.getElementById('name1').value);
+  const n2 = encodeURIComponent(document.getElementById('name2').value);
+  const blessing = encodeURIComponent(document.getElementById('blessing').value);
+
+  if(!n1 || !n2 || !blessing) {
+    alert('Please fill all fields 💖');
+    return;
+  }
+
+  const link = `${window.location.origin}${window.location.pathname}?name1=${n1}&name2=${n2}&msg=${blessing}`;
+  const output = document.getElementById('linkOutput');
+  output.innerHTML = `Copy & Share your link:<br><a href="${link}" target="_blank">${link}</a>`;
+}
+</script>
+
+</body>
+</html>
